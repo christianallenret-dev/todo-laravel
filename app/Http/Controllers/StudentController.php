@@ -31,12 +31,24 @@ class StudentController extends Controller
         // Get 10 records using limit
         $students = Student::orderBy('last_name', 'asc')->limit(10)->get();
 
-        return view('students.index', compact('students'));
+        return view('admin.students', compact('students'));
     }
 
     public function show($id) {
         $student = Student::find($id);
 
         return view('students.show', compact('student'));            
+    }
+
+    public function edit($id) {
+        $student = Student::find($id);
+
+        return view('students.edit', compact('student'));            
+    }
+
+    public function destroy($id) {
+        $student = Student::find($id);
+        $student->delete();
+        return redirect()->route('students.index');
     }
 }

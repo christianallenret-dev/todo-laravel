@@ -2,9 +2,13 @@
 
 use App\Http\Controllers\TodoController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\Dashboard;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/todos');
+
+Route::get('/admin', [Dashboard::class, 'index'])->name('dashboard');
+Route::get('admin/students', [StudentController::class, 'index'])->name('admin.students');
 
 Route::get('/todos', [TodoController::class, 'index'])->name('todos.index');
 Route::post('/todos', [TodoController::class, 'store'])->name('todos.store');
@@ -14,6 +18,10 @@ Route::delete('/todos/{todo}', [TodoController::class, 'destroy'])->name('todos.
 
 // Students
 // Show list of students
-Route::get('students/', [StudentController::class, 'index']);
+Route::get('students/', [StudentController::class, 'index'])->name('students.index');
 // Find by id
-Route::get('students/{id}', [StudentController::class, 'show']);
+Route::get('students/{id}', [StudentController::class, 'show'])->name('students.show');
+// Edit student
+Route::get('students/{id}/edit', [StudentController::class, 'edit'])->name('students.edit');
+// Delete student
+Route::delete('students/{id}', [StudentController::class, 'destroy'])->name('students.destroy');
