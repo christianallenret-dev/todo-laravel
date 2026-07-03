@@ -10,7 +10,7 @@
                     <!-- Page Heading -->
                     <div class="d-sm-flex align-items-center justify-content-between mb-4">
                         <h1 class="h3 mb-0 text-gray-800">Manage Students</h1>
-                        <a href="#" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i
+                        <a href="{{ route('students.create') }}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i
                                 class="fas fa-user-plus"></i> Add Student </a>
                     </div>
 
@@ -28,9 +28,9 @@
                             </tr>
                             @foreach ($students as $student)
                                 <tr>
-                                    <td scope="row">{{ $loop->iteration }}</td>
+                                    <td scope="row">{{ $students->firstItem() + $loop->index }}</td>
                                     <td>
-                                        @if ($student->status == '1')
+                                        @if ($student->status == 1)
                                             <span class="badge text-bg-success">Active</span>
                                         @else
                                             <span class="badge text-bg-warning">Inactive</span>
@@ -42,28 +42,94 @@
                                     <td>{{ $student->course }}</td>
                                     <td>{{ $student->year_level }}</td>
                                     <td>
-                                        <a href="{{ route('students.edit', $student->id) }}" class="btn btn-primary">
+                                        <a href="{{ route('students.edit', $student->id) }}" class="btn btn-primary btn-sm">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <a href="{{ route('students.destroy', $student->id) }}" class="btn btn-danger">
-                                            <i class="fas fa-trash-alt"></i>
-                                        </a>
+                                        <form action="{{ route('students.destroy', $student->id) }}" method="POST" class="d-inline delete-form">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm btn-delete">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                             @endforeach
                         </table>
                     </div>
 
+                    <!-- Pagination -->
+                    @if ($students->hasPages())
+                    <div class="d-flex justify-content-center mt-3">
+                        <nav aria-label="Student pagination">
+                            <ul class="pagination">
+                                {{-- First Page --}}
+                                <li class="page-item {{ $students->onFirstPage() ? 'disabled' : '' }}">
+                                    <a class="page-link" href="{{ $students->url(1) }}" aria-label="First">
+                                        First
+                                    </a>
+                                </li>
+
+                                {{-- Previous Page --}}
+                                <li class="page-item {{ $students->onFirstPage() ? 'disabled' : '' }}">
+                                    <a class="page-link" href="{{ $students->previousPageUrl() }}" aria-label="Previous">
+                                        &laquo; Prev
+                                    </a>
+                                </li>
+
+                                {{-- Page Numbers --}}
+                                @for ($i = 1; $i <= $students->lastPage(); $i++)
+                                    <li class="page-item {{ $students->currentPage() == $i ? 'active' : '' }}">
+                                        <a class="page-link" href="{{ $students->url($i) }}">{{ $i }}</a>
+                                    </li>
+                                @endfor
+
+                                {{-- Next Page --}}
+                                <li class="page-item {{ $students->hasMorePages() ? '' : 'disabled' }}">
+                                    <a class="page-link" href="{{ $students->nextPageUrl() }}" aria-label="Next">
+                                        Next &raquo;
+                                    </a>
+                                </li>
+
+                                {{-- Last Page --}}
+                                <li class="page-item {{ $students->hasMorePages() ? '' : 'disabled' }}">
+                                    <a class="page-link" href="{{ $students->url($students->lastPage()) }}" aria-label="Last">
+                                        Last
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                    @endif
+
                 </div>
                 <!-- /.container-fluid -->
 @endsection
 
 @push('scripts')
-    <!-- Page level plugins -->
-    <script src="{{ asset('assets/vendor/chart.js/Chart.min.js') }}"></script>
-
-    <!-- Page level custom scripts -->
-    <script src="{{ asset('assets/js/demo/chart-area-demo.js') }}"></script>
-    <script src="{{ asset('assets/js/demo/chart-pie-demo.js') }}"></script>
+    <script>
+        // SweetAlert delete confirmation
+        document.querySelectorAll('.btn-delete').forEach(function(button) {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                var form = this.closest('form');
+                
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "This student record will be permanently deleted!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
 @endpush
 

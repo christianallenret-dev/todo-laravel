@@ -35,8 +35,8 @@
             </li>
 
             <!-- New Student -->
-            <li class="nav-item">
-                <a class="nav-link" href="#">
+            <li class="nav-item {{ request()->routeIs('students.create') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('students.create') }}">
                     <i class="fas fa-user-plus"></i>
                     <span>New Student</span></a>
             </li>

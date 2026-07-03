@@ -19,9 +19,15 @@ Route::delete('/todos/{todo}', [TodoController::class, 'destroy'])->name('todos.
 // Students
 // Show list of students
 Route::get('students/', [StudentController::class, 'index'])->name('students.index');
+// Create form
+Route::get('students/create', [StudentController::class, 'create'])->name('students.create');
+// Store new student
+Route::post('students/', [StudentController::class, 'store'])->name('students.store');
 // Find by id
 Route::get('students/{id}', [StudentController::class, 'show'])->name('students.show');
 // Edit student
 Route::get('students/{id}/edit', [StudentController::class, 'edit'])->name('students.edit');
+// Update student
+Route::put('students/{id}', [StudentController::class, 'update'])->name('students.update');
 // Delete student
 Route::delete('students/{id}', [StudentController::class, 'destroy'])->name('students.destroy');
